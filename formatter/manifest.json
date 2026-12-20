@@ -1,0 +1,11 @@
+{
+  "id": "gogoga-code-formatter",
+  "name": "gogoga Code Formatter",
+  "version": "0.0.0",
+  "minAppVersion": "1.8.7",
+  "description": "Offline code formatting engines for gogoga Code Block. Enable both plugins to format fenced code blocks.",
+  "author": "jackwei",
+  "authorUrl": "https://github.com/JackWeiGogoga",
+  "fundingUrl": "https://afdian.com/a/jackweigogoga",
+  "isDesktopOnly": false
+}

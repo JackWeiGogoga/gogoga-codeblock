@@ -1,0 +1,11 @@
+{
+  "id": "gogoga-codeblock",
+  "name": "gogoga Code Block",
+  "version": "0.1.0",
+  "minAppVersion": "1.8.7",
+  "description": "Code blocks with a title bar, line numbers, highlighted lines, folding and editing helpers. Notes stay plain Markdown.",
+  "author": "jackwei",
+  "authorUrl": "https://github.com/JackWeiGogoga",
+  "fundingUrl": "https://afdian.com/a/jackweigogoga",
+  "isDesktopOnly": false
+}

@@ -1,0 +1,301 @@
+/* gogoga Code Block */
+
+/* ---- shared whatsnew.css（源头在 gogoga-mindmap/src/whatsnew.css，别在这里改，跑 sync-shared.mjs） ---- */
+/* 更新提示和「更新内容」窗口（whatsnew.ts）：右上角图标 + 插件名 + 版本号小标签，一行亮点，两个按钮；外框还是 Obsidian 的提示 */
+.gg-whatsnew-modal { width: min(640px, 92vw); }
+.gg-whatsnew { max-height: 60vh; overflow-y: auto; }
+.gg-whatsnew-version + .gg-whatsnew-version { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--background-modifier-border); }
+.gg-whatsnew-version > h2 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 6px; font-size: var(--h3-size, 1.2em); }
+.gg-whatsnew-date { color: var(--text-muted); font-size: var(--font-ui-small); font-weight: var(--font-normal, 400); }
+.gg-whatsnew-body h3 { margin: 10px 0 4px; font-size: var(--font-ui-medium); color: var(--text-muted); }
+.gg-whatsnew-body ul { margin: 0; padding-inline-start: 1.4em; }
+.gg-whatsnew-body li { margin: 3px 0; line-height: 1.55; }
+.gg-whatsnew-foot { margin-top: 14px; text-align: right; font-size: var(--font-ui-small); }
+.gg-whatsnew-support { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--background-modifier-border); text-align: center; }
+.gg-whatsnew-support-text { color: var(--text-muted); font-size: var(--font-ui-small); margin-bottom: 12px; }
+.gg-whatsnew-support-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.gg-whatsnew-fund { display: inline-flex; align-items: center; gap: 6px; }
+.gg-whatsnew-fund-icon { display: inline-flex; }
+.gg-whatsnew-fund-icon svg { width: 16px; height: 16px; }
+.notice.gg-update-notice { min-width: 260px; max-width: 360px; }
+.gg-update-notice-head { display: flex; align-items: center; gap: 8px; }
+.gg-update-notice-icon { display: inline-flex; color: var(--interactive-accent); }
+.gg-update-notice-icon svg { width: 18px; height: 18px; }
+.gg-update-notice-name { font-weight: var(--font-semibold, 600); }
+.gg-update-notice-version { padding: 1px 7px; border-radius: 999px; background: var(--interactive-accent); color: var(--text-on-accent); font-size: var(--font-ui-smaller); font-variant-numeric: tabular-nums; line-height: 1.5; }
+.gg-update-notice-text { margin-top: 6px; color: inherit; opacity: 0.78; font-size: var(--font-ui-small); line-height: 1.5; }
+.gg-update-notice-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
+.gg-update-notice-actions button { font-size: var(--font-ui-small); }
+/* ---- end shared whatsnew.css（源头在 gogoga-mindmap/src/whatsnew.css，别在这里改，跑 sync-shared.mjs） ---- */
+
+/* 同类插件的冲突提示（规划 F7） */
+.ggc-conflict { display: flex; flex-direction: column; gap: 6px; max-width: 360px; }
+.ggc-conflict p, .ggc-conflict-setting p { margin: 0; }
+.ggc-conflict-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+/* ---- 实时预览：标题栏、行号、行高亮（只挂在 ggc- 类上） ---- */
+/* 原生开头那行的语言名 / 复制按钮（1.15 合成一个 .code-block-flair）：我们接管的代码块上藏掉 */
+.markdown-source-view.mod-cm6 .cm-line.ggc-begin .code-block-flair { display: none; }
+.ggc-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 64px);
+  min-height: 1.6em;
+  vertical-align: middle;
+  font-family: var(--font-interface);
+  line-height: 1.6;
+  color: var(--text-muted);
+  -webkit-user-select: none; /* iOS 只认带前缀的 */
+  user-select: none;
+  cursor: default;
+}
+.ggc-indent { margin-right: -8px; font-family: var(--font-monospace); font-size: var(--code-size); white-space: pre; }
+.ggc-lang, .ggc-title { font-size: var(--font-ui-smaller); }
+.ggc-lang { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: var(--font-medium, 500); white-space: nowrap; }
+.ggc-lang.is-plain { color: var(--text-faint); font-weight: normal; }
+.ggc-header button.ggc-suggestion {
+  display: inline-block;
+  flex: 0 1 auto;
+  min-width: 0;
+  height: auto;
+  padding: 0 5px;
+  color: var(--text-accent);
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--font-ui-smaller);
+  line-height: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 放不下时先省略标题，再省略说明，语言名最后。比例要差得很大：后两个哪怕被分走 0.02px 也会变成省略号 */
+.ggc-title {
+  flex: 0 10000000000 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-normal);
+  font-weight: var(--font-semibold, 600);
+}
+/* 点语言名换语言、点标题改标题（规划 F1） */
+.ggc-header .is-clickable { cursor: pointer; border-radius: var(--radius-s); }
+.ggc-header .is-clickable:hover { color: var(--text-accent); }
+.ggc-title-add { font-size: var(--font-ui-smaller); color: var(--text-faint); white-space: nowrap; opacity: 0; transition: opacity 0.12s; }
+.cm-line.ggc-begin:hover .ggc-title-add, .ggc-header:hover .ggc-title-add { opacity: 1; }
+.ggc-header.is-on-actions .ggc-title-add { opacity: 0; }
+.ggc-header.is-editing { width: calc(100% - 90px); }
+input.ggc-title-input[type="text"] {
+  flex: 0 10000000000 24em;
+  min-width: 6em;
+  height: auto;
+  margin: -1px 0;
+  padding: 0 6px;
+  font-family: var(--font-interface);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-semibold, 600);
+  line-height: 1.5;
+}
+/* 焦点边框画在框里面：标题栏只有一行高，画在外面会被下一行的底色盖住 */
+input.ggc-title-input[type="text"],
+input.ggc-title-input[type="text"]:hover,
+input.ggc-title-input[type="text"]:focus {
+  border: 1px solid var(--background-modifier-border-focus);
+  box-shadow: inset 0 0 0 1px var(--background-modifier-border-focus);
+  outline: none;
+  transition: none;
+}
+.ggc-lang-item { display: flex; justify-content: space-between; gap: 12px; }
+.ggc-lang-word { color: var(--text-faint); font-size: var(--font-ui-smaller); }
+.ggc-lang-item.is-current { font-weight: var(--font-semibold, 600); }
+
+/* 按钮贴在这一行右边（列表行有悬挂缩进，标题栏占满一行会折到下一行） */
+.markdown-source-view.mod-cm6 .cm-line.ggc-begin { position: relative; }
+.ggc-actions {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.ggc-header.is-hover .ggc-actions,
+.ggc-header.is-touch .ggc-actions,
+.ggc-header:hover .ggc-actions,
+.ggc-header:focus-within .ggc-actions { opacity: 1; }
+.ggc-btn.clickable-icon { padding: 2px 4px; height: auto; }
+.ggc-header button.ggc-format:enabled { cursor: pointer; }
+.ggc-btn svg { width: 14px; height: 14px; }
+.ggc-btn.is-copied { color: var(--color-green); }
+
+/* 折下来的行对齐代码起点（和阅读视图一样）：整行的左内边距加上「列表缩进 + 行号」的宽度，第一行缩回来。
+   --ggc-pre 是这一块的缩进宽，--ggc-own 是这一行自己的（空行可能没写缩进，行号照样对齐）。16px 是 Obsidian 给代码行的内边距，列表里（.ggc-in）是 0 */
+.markdown-source-view.mod-cm6 .cm-line.ggc-line.ggc-has-ln.HyperMD-codeblock {
+  --ggc-num: calc(var(--ggc-digits, 1) * 1ch + 1em);
+  padding-inline-start: calc(var(--size-4-4) + var(--ggc-num));
+  text-indent: calc(-1 * var(--ggc-num));
+}
+.markdown-source-view.mod-cm6 .cm-line.ggc-line.ggc-has-ln.ggc-in {
+  padding-inline-start: calc(var(--ggc-pre, 0px) + var(--ggc-num));
+  text-indent: calc(-1 * (var(--ggc-own, 0px) + var(--ggc-num)));
+}
+.ggc-ln {
+  display: inline-block;
+  margin-right: 1em;
+  text-indent: 0;
+  text-align: right;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: none;
+}
+.ggc-w1 { width: 1ch; }
+.ggc-w2 { width: 2ch; }
+.ggc-w3 { width: 3ch; }
+.ggc-w4 { width: 4ch; }
+.ggc-w5 { width: 5ch; }
+.ggc-w6 { width: 6ch; }
+
+.ggc-line:is(.ggc-hl, .ggc-ins, .ggc-del) {
+  --ggc-row-color: var(--interactive-accent);
+  --ggc-hl-bg: color-mix(in srgb, var(--ggc-row-color) 13%, transparent);
+  --ggc-hl-bar: color-mix(in srgb, var(--ggc-row-color) 70%, transparent);
+  /* 左边的竖线也画在背景里：安卓 WebView（Chrome 113）把 box-shadow 里的 color-mix 画成黑色 */
+  background-image: linear-gradient(var(--ggc-hl-bar), var(--ggc-hl-bar)), linear-gradient(var(--ggc-hl-bg), var(--ggc-hl-bg));
+  background-size: 2px 100%, 100% 100%;
+  background-repeat: no-repeat;
+}
+.ggc-line.ggc-ins { --ggc-row-color: var(--color-green); }
+.ggc-line.ggc-del { --ggc-row-color: var(--color-red); }
+.ggc-line .ggc-word {
+  background-color: color-mix(in srgb, var(--interactive-accent) 25%, transparent);
+  box-shadow: inset 0 -1px var(--interactive-accent);
+}
+
+.ggc-line:not(.ggc-error-line) .ggc-shiki,
+.ggc-line:not(.ggc-error-line) .ggc-shiki * { color: var(--ggc-token-light) !important; }
+.theme-dark .ggc-line:not(.ggc-error-line) .ggc-shiki,
+.theme-dark .ggc-line:not(.ggc-error-line) .ggc-shiki * { color: var(--ggc-token-dark) !important; }
+
+/* 多一个格式化按钮：标题让出的地方也多一格 */
+.markdown-source-view.mod-cm6 .cm-line.ggc-begin .ggc-header.has-format { max-width: calc(100% - 90px); }
+
+/* 格式化时语法错误的那一行（闪 2 秒） */
+.markdown-source-view.mod-cm6 .cm-line.ggc-error-line,
+.ggc-code > .ggc-line.ggc-error-line {
+  background-image: linear-gradient(rgba(var(--color-red-rgb), 0.28), rgba(var(--color-red-rgb), 0.28));
+  background-size: auto;
+  box-shadow: inset 2px 0 0 var(--color-red);
+}
+/* 亮色主题里黄色、浅绿色的字在红底上看不清：闪的这两秒用正文颜色 */
+.markdown-source-view.mod-cm6 .cm-line.ggc-line.ggc-error-line,
+.markdown-source-view.mod-cm6 .cm-line.ggc-line.ggc-error-line span,
+.markdown-rendered pre.ggc-pre .ggc-code > .ggc-line.ggc-error-line,
+.markdown-rendered pre.ggc-pre .ggc-code > .ggc-line.ggc-error-line span { color: var(--text-normal); }
+
+/* 折叠和长代码收起（规划 F2） */
+.ggc-header button.ggc-fold,
+.ggc-foldbar-wrap > .ggc-foldbar { cursor: pointer; }
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock :is(.cm-fold-indicator, .cm-fold-indicator > .collapse-indicator, .cm-foldPlaceholder) { cursor: pointer; }
+.ggc-end-fence { opacity: 0; }
+.ggc-header.is-folded .ggc-actions { opacity: 1; }
+.ggc-fold-hint { flex: 0 100000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: var(--font-ui-smaller); color: var(--text-faint); white-space: nowrap; }
+.ggc-foldbar-wrap { display: inline-flex; align-items: center; vertical-align: middle; }
+.ggc-foldbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  border-radius: var(--radius-s);
+  font-family: var(--font-interface);
+  font-size: var(--font-ui-smaller);
+  line-height: 1.6;
+  color: var(--text-muted);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ggc-foldbar:hover { color: var(--text-accent); background-color: var(--background-modifier-hover); }
+.ggc-foldbar-icon { display: inline-flex; }
+.ggc-foldbar-icon svg { width: 14px; height: 14px; }
+.markdown-source-view.mod-cm6 .cm-line.ggc-barline { text-align: center; }
+/* 没闭合的长代码：藏起来的那段换成的一条（块挂件） */
+.markdown-source-view.mod-cm6 .cm-content > .ggc-foldbar-wrap { display: flex; justify-content: center; background-color: var(--code-background); }
+/* 收起时露出来的最后两行渐隐（文字和高亮颜色一起淡，背景不动） */
+.markdown-source-view.mod-cm6 .cm-line.ggc-fade-1 { color: color-mix(in srgb, currentColor 55%, transparent); }
+.markdown-source-view.mod-cm6 .cm-line.ggc-fade-1 > span:not(.ggc-ln) { opacity: 0.55; }
+.markdown-source-view.mod-cm6 .cm-line.ggc-fade-2 { color: color-mix(in srgb, currentColor 25%, transparent); }
+.markdown-source-view.mod-cm6 .cm-line.ggc-fade-2 > span:not(.ggc-ln) { opacity: 0.25; }
+
+/* 阅读视图、导出 PDF（规划 4.4）：内边距挪到标题栏和每一行上，行高亮的底色能铺满整行 */
+.markdown-rendered pre.ggc-pre { padding: 0; min-height: 0; }
+/* 手机上原生的是 .is-mobile … pre:not(:hover) > button.copy-code-button { display: block }，要压过它 */
+.markdown-rendered pre.ggc-pre.ggc-pre > button.copy-code-button.copy-code-button { display: none; }
+pre.ggc-pre > .ggc-header {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  max-width: none;
+  min-height: 0;
+  padding: 4px 72px 4px 16px;
+  white-space: nowrap;
+}
+pre.ggc-pre > .ggc-header.has-format { padding-right: 98px; }
+pre.ggc-pre > .ggc-header.is-editing { width: auto; }
+pre.ggc-pre:hover > .ggc-header .ggc-actions { opacity: 1; }
+.markdown-rendered pre.ggc-pre > code.ggc-code { display: block; padding: 0 16px 12px; }
+.markdown-rendered pre.ggc-pre > code.ggc-code.is-split { padding: 0 0 12px; }
+.markdown-rendered pre.ggc-pre.is-full > code.ggc-code { height: 0; padding: 0; overflow: hidden; }
+.ggc-code.is-clipped { max-height: calc(var(--ggc-rows) * 1lh); overflow: hidden; }
+.ggc-code > .ggc-line { display: block; position: relative; min-height: 1lh; padding: 0 16px; }
+.ggc-code > .ggc-line.ggc-cut { height: 0; min-height: 0; overflow: hidden; }
+/* 行号用 ::before：选不中、不进剪贴板，代码折行时只标第一行 */
+.ggc-code > .ggc-has-ln { padding-left: calc(16px + var(--ggc-digits, 1) * 1ch + 1em); }
+.ggc-code > .ggc-has-ln::before {
+  content: attr(data-ln);
+  position: absolute;
+  left: 16px;
+  width: calc(var(--ggc-digits, 1) * 1ch);
+  text-align: right;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.ggc-d2 { --ggc-digits: 2; }
+.ggc-d3 { --ggc-digits: 3; }
+.ggc-d4 { --ggc-digits: 4; }
+.ggc-d5 { --ggc-digits: 5; }
+.ggc-d6 { --ggc-digits: 6; }
+.ggc-code > .ggc-fade-1 { color: color-mix(in srgb, currentColor 55%, transparent); }
+.ggc-code > .ggc-fade-1 > span { opacity: 0.55; }
+.ggc-code > .ggc-fade-2 { color: color-mix(in srgb, currentColor 25%, transparent); }
+.ggc-code > .ggc-fade-2 > span { opacity: 0.25; }
+pre.ggc-pre > .ggc-foldbar-wrap { display: flex; justify-content: center; padding-bottom: 6px; -webkit-user-select: none; user-select: none; }
+.print pre.ggc-pre, .print .ggc-line { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+
+/* ---- 手机、平板（规划第 10 步）：能点的地方都不小于 32px ---- */
+/* 标题栏那行固定 32px 高：按钮不压到下面的代码；光标到这行、标题栏换回原文时高度也不变 */
+.is-mobile .markdown-source-view.mod-cm6 .cm-line.ggc-begin { min-height: 32px; }
+.is-mobile .markdown-source-view.mod-cm6 .cm-line.ggc-begin.ggc-raw { line-height: 32px; }
+.ggc-header.is-touch { --ggc-btns: 80px; gap: 0; min-height: 32px; vertical-align: top; line-height: 32px; -webkit-touch-callout: none; }
+.ggc-header.is-touch.has-format { --ggc-btns: 114px; }
+.markdown-source-view.mod-cm6 .cm-line.ggc-begin .ggc-header.is-touch { max-width: calc(100% - var(--ggc-btns)); }
+.markdown-source-view.mod-cm6 .cm-line.ggc-begin .ggc-header.is-touch.is-editing { width: calc(100% - var(--ggc-btns)); }
+pre.ggc-pre > .ggc-header.is-touch { padding: 0 var(--ggc-btns) 0 16px; }
+.ggc-header.is-touch .ggc-indent { margin-right: 0; }
+.ggc-header.is-touch :is(.ggc-lang, .ggc-title, .ggc-fold-hint) { padding: 0 4px; }
+.ggc-header.is-touch .ggc-lang { margin-left: -4px; }
+.ggc-header.is-touch .ggc-fold-hint { max-width: 10em; }
+.ggc-header.is-touch .is-clickable { min-width: 32px; }
+.ggc-header.is-touch button.ggc-suggestion { min-height: 32px; }
+.ggc-header.is-touch .ggc-btn.clickable-icon { min-width: 32px; min-height: 32px; justify-content: center; }
+/* 字号小于 16px 时 iOS 一点就放大页面 */
+.ggc-header.is-touch input.ggc-title-input[type="text"] { height: 30px; margin: 0 4px; font-size: 16px; line-height: 26px; scroll-margin: 48px 0; }
+/* 「展开全部 / 收起」整条可点 */
+.is-mobile .ggc-foldbar-wrap { width: 100%; }
+.is-mobile .ggc-foldbar { flex: 1; justify-content: center; min-height: 32px; }
+.is-mobile .markdown-source-view.mod-cm6 .cm-line.ggc-barline { min-height: 32px; }
+.is-mobile .markdown-source-view.mod-cm6 .cm-line.ggc-barline > .ggc-foldbar-wrap { vertical-align: top; }
+.is-mobile pre.ggc-pre > .ggc-foldbar-wrap { padding-bottom: 0; }

@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  push:
+    tags: ["*"]
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.33.0"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.1"
+          cache: pnpm
+      - name: Validate release tag and prepare notes
+        run: |
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const manifest = JSON.parse(readFileSync("manifest.json", "utf8"));
+            const versions = JSON.parse(readFileSync("versions.json", "utf8"));
+            const tag = process.env.GITHUB_REF_NAME;
+            if (manifest.id !== "gogoga-codeblock" || tag !== manifest.version ||
+                !/^\d+\.\d+\.\d+$/.test(tag) || versions[tag] !== manifest.minAppVersion) {
+              throw new Error("Tag, plugin manifest and compatibility map must agree");
+            }
+          '
+          node scripts/release-notes.mjs "$GITHUB_REF_NAME" > "$RUNNER_TEMP/release-notes.md"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+      - name: Verify release assets
+        run: |
+          cmp manifest.json dist/gogoga-codeblock/manifest.json
+          cmp styles.css dist/gogoga-codeblock/styles.css
+          cmp dist/main.js dist/gogoga-codeblock/main.js
+          sha256sum dist/main.js manifest.json styles.css > "$RUNNER_TEMP/release-sha256.txt"
+          cat "$RUNNER_TEMP/release-sha256.txt"
+          expected=$(git for-each-ref --format='%(contents)' "refs/tags/$GITHUB_REF_NAME" |
+            awk '/^[0-9a-f]+  / && length($1) == 64')
+          if [[ -n "$expected" ]]; then
+            diff -u <(printf '%s\n' "$expected") "$RUNNER_TEMP/release-sha256.txt"
+          fi
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/main.js
+            manifest.json
+            styles.css
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" dist/main.js manifest.json styles.css

@@ -1,0 +1,146 @@
+/**
+ * 界面文字：跟着 Obsidian 的界面语言（main.ts 启动时 setLanguage），中文以外都用英文。
+ * 不碰 Obsidian API（单测直接用）。en 是基准：zh 必须覆盖 en 的全部 key，缺一个就过不了类型检查。
+ */
+
+const en = {
+  settingsAppearance: "Code block appearance",
+  settingsAppearanceOn: "Code block appearance (title bar, folding, line numbers, highlighted lines)",
+  settingsAppearanceOnDesc: "Adds a title bar with the language, title, copy and collapse buttons, plus line numbers and highlighted lines. Long code collapses by itself. Click the language or title to change it. Turn off to get Obsidian's original look.",
+  settingsLineNumbers: "Show line numbers",
+  settingsShiki: "Unified syntax highlighting",
+  settingsShikiDesc: "Use Shiki colors in reading view and live preview, following the light or dark theme.",
+  settingsLineNumbersDesc: "A single block can override this: showLineNumbers shows them, showLineNumbers=false hides them, showLineNumbers=10 starts at 10.",
+  plainText: "Plain text",
+  copyCode: "Copy code",
+  foldCode: "Collapse code",
+  unfoldCode: "Expand code",
+  foldedLines: "{n} lines",
+  expandAll: "Show all {n} lines",
+  collapseLong: "Collapse",
+  settingsFoldLines: "Collapse long code blocks after",
+  settingsFoldLinesDesc: "Code blocks longer than this many lines only show the first lines, with a bar to expand. 0 turns it off. A single block can opt out with fold=false; fold collapses a block completely.",
+  copied: "Copied",
+  formatCode: "Format code",
+  cmdFormat: "Format current code block",
+  formatPreparing: "Getting the formatter ready…",
+  formatTidy: "The code is already formatted",
+  formatErrorAt: "Line {line}, column {col}: {message}",
+  formatErrorLine: "Line {line}: {message}",
+  formatError: "Couldn't format the code: {message}",
+  applySuggestedLanguage: "Use {lang}",
+  formatUnsupported: "Formatting {lang} is not supported yet",
+  formatChanged: "The code changed in the meantime. Please try again.",
+  formatMissing: "Couldn't find this code block in the note. Nothing was changed.",
+  formatMany: "The note has several identical code blocks, so it's unclear which one this is. Nothing was changed.",
+  pickLang: "Search languages…",
+  currentLang: "current",
+  changeLang: "Change language",
+  addTitle: "Add title",
+  changeTitle: "Edit title",
+  titleBacktick: "A title can't contain backticks. Nothing was changed.",
+  titleQuotes: "A title can't contain both single and double quotes. Nothing was changed.",
+  paramsChange: "This would change what the other parameters of this code block mean. Nothing was changed.",
+  titleLost: "The title you typed: {title}",
+  settingsEditing: "Editing",
+  settingsEditingOn: "Better editing inside code blocks",
+  settingsEditingOnDesc: "In code blocks, Enter, Tab, Backspace, closing brackets and pasting follow the code's indentation. Toggle comment uses the language's comment marks, and Select all selects the code block first. With gogoga Code Formatter enabled, Shift+Alt+F formats the code. Turning editing helpers off restores Obsidian's keys and keeps the formatter's button and command available.",
+  cmdIndent: "Indent code",
+  cmdOutdent: "Outdent code",
+  editAmbiguous: "This code block is written ambiguously. Nothing was changed.",
+  editUneven: "The lines of this code block are not indented consistently. Nothing was changed.",
+  editWouldBreak: "This change would end the code block early. Nothing was changed.",
+  commentUnknown: "Don't know how to write comments in {lang}. Nothing was changed.",
+  commentNested: "The selected lines already contain a comment. Nothing was changed.",
+  listSep: ", ",
+  conflictTitle: "Conflicting plugins",
+  conflictDisplay: "Also changing how code blocks look: {names}. Used together with gogoga Code Block, they cover each other up.",
+  conflictKeys: "Also handling Tab, Enter and Select all inside code blocks: {names}. Both plugins compete for these keys.",
+  conflictAdvice: "We suggest turning it off.",
+  conflictAdviceMany: "We suggest turning them off.",
+  conflictOpen: "Go turn it off",
+  conflictIgnore: "Don't show again",
+  settingsGeneral: "General",
+  settingsWhatsNew: "Show what's new after updates",
+  settingsWhatsNewDesc: "After the plugin updates, show a notice you can click to see what changed.",
+};
+
+export type I18nKey = keyof typeof en;
+
+const zh: Record<I18nKey, string> = {
+  settingsAppearance: "代码块外观",
+  settingsAppearanceOn: "代码块外观（标题栏、折叠、行号、行高亮）",
+  settingsAppearanceOnDesc: "代码块顶上显示语言、标题和复制、收起按钮，还有行号和行高亮。长代码自动收起。点语言名、标题可以直接改。关掉就是 Obsidian 原来的样子。",
+  settingsLineNumbers: "显示行号",
+  settingsShiki: "统一语法高亮",
+  settingsShikiDesc: "阅读视图和实时预览使用同一套 Shiki 配色，自动跟随亮色或暗色主题。",
+  settingsLineNumbersDesc: "单个代码块可以另外指定：showLineNumbers 显示，showLineNumbers=false 不显示，showLineNumbers=10 从 10 开始数。",
+  plainText: "纯文本",
+  copyCode: "复制代码",
+  foldCode: "收起代码",
+  unfoldCode: "展开代码",
+  foldedLines: "{n} 行",
+  expandAll: "展开全部（共 {n} 行）",
+  collapseLong: "收起",
+  settingsFoldLines: "长代码自动收起：超过多少行",
+  settingsFoldLinesDesc: "超过这么多行的代码块只显示前面这些行，点底部那条展开。填 0 不收起。单个代码块写 fold=false 不收起，写 fold 默认整块收起。",
+  copied: "已复制",
+  formatCode: "格式化代码",
+  cmdFormat: "格式化当前代码块",
+  formatPreparing: "正在准备格式化…",
+  formatTidy: "已经是整齐的格式",
+  formatErrorAt: "第 {line} 行第 {col} 列：{message}",
+  formatErrorLine: "第 {line} 行：{message}",
+  formatError: "格式化失败：{message}",
+  applySuggestedLanguage: "设为 {lang}",
+  formatUnsupported: "暂不支持格式化{lang}",
+  formatChanged: "代码改动了，请再试一次",
+  formatMissing: "在笔记里找不到这个代码块，没有改动",
+  formatMany: "笔记里有几处一样的代码块，认不准是哪一处，没有改动",
+  pickLang: "搜索语言…",
+  currentLang: "当前",
+  changeLang: "换语言",
+  addTitle: "添加标题",
+  changeTitle: "改标题",
+  titleBacktick: "标题里不能有反引号，没有改动",
+  titleQuotes: "标题里不能同时有单引号和双引号，没有改动",
+  paramsChange: "这样改会让代码块别的参数变意思，没有改动",
+  titleLost: "你写的标题：{title}",
+  settingsEditing: "编辑",
+  settingsEditingOn: "代码块里的编辑增强",
+  settingsEditingOnDesc: "在代码块里回车、Tab、退格、输入右括号、粘贴时跟着代码的缩进走。「切换注释」按语言加注释符号，全选先选中这个代码块。启用 gogoga Code Formatter 后，Shift+Alt+F 可以格式化代码。关闭编辑增强会恢复 Obsidian 的按键行为，格式化插件的按钮和命令仍可用。",
+  cmdIndent: "缩进代码",
+  cmdOutdent: "取消缩进代码",
+  editAmbiguous: "这个代码块的写法有歧义，没有改动",
+  editUneven: "这个代码块的缩进不整齐，没有改动",
+  editWouldBreak: "这样改会让代码块提前结束，没有改动",
+  commentUnknown: "不知道{lang}的注释写法，没有改动",
+  commentNested: "选中的行里已经有注释，没有改动",
+  listSep: "、",
+  conflictTitle: "发现会冲突的插件",
+  conflictDisplay: "检测到 {names} 也在改代码块的显示，和 gogoga Code Block 一起开会互相覆盖。",
+  conflictKeys: "{names} 也会处理代码块里的 Tab、回车、全选，两边会抢这些按键。",
+  conflictAdvice: "建议停用它。",
+  conflictAdviceMany: "建议停用它们。",
+  conflictOpen: "去停用",
+  conflictIgnore: "不再提示",
+  settingsGeneral: "通用",
+  settingsWhatsNew: "更新后提示新内容",
+  settingsWhatsNewDesc: "插件更新后弹一条提示，点开能看这次改了什么。",
+};
+
+export const DICTS = { en, zh };
+
+let lang: "zh" | "en" = "en";
+
+/** 按 Obsidian 的界面语言选中英文（zh、zh-TW 都算中文） */
+export function setLanguage(code: string | null | undefined): void {
+  lang = code?.toLowerCase().startsWith("zh") ? "zh" : "en";
+}
+
+/** 取一句界面文字，{name} 换成 vars 里的值 */
+export function t(key: I18nKey, vars?: Record<string, string | number>): string {
+  let s = (lang === "zh" ? zh : en)[key];
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
+  return s;
+}

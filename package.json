@@ -1,0 +1,53 @@
+{
+  "name": "gogoga-codeblock",
+  "version": "0.1.0",
+  "description": "gogoga Code Block：代码块标题栏、行号、行高亮、折叠和编辑增强",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/gen-whatsnew.mjs && node esbuild.config.mjs",
+    "build": "node scripts/gen-whatsnew.mjs && tsc --noEmit && node esbuild.config.mjs production",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/run-tests.mjs",
+    "lint": "eslint .",
+    "install-e2e": "node scripts/install.mjs"
+  },
+  "devDependencies": {
+    "@codemirror/commands": "6.11.1",
+    "@codemirror/language": "6.11.3",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.13",
+    "@dprint/formatter": "0.6.0",
+    "@dprint/rustfmt": "0.7.1",
+    "@eslint/js": "^9.39.5",
+    "@eslint/json": "0.14.0",
+    "@prettier/plugin-php": "0.26.0",
+    "@prettier/plugin-xml": "3.4.2",
+    "@shikijs/langs": "4.6.1",
+    "@shikijs/themes": "4.6.1",
+    "@types/node": "^22.0.0",
+    "@wasm-fmt/clang-format": "23.1.7",
+    "@wasm-fmt/gofmt": "0.8.0",
+    "@wasm-fmt/ruff_fmt": "0.17.7",
+    "@wasm-fmt/shfmt": "0.3.0",
+    "esbuild": "^0.24.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-obsidianmd": "0.6.0",
+    "fflate": "0.8.4",
+    "obsidian": "^1.14.4",
+    "prettier": "3.10.3",
+    "prettier-plugin-java": "2.8.1",
+    "shiki": "4.6.1",
+    "sql-formatter": "15.10.1",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.71.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ],
+    "patchedDependencies": {
+      "@dprint/formatter@0.6.0": "patches/@dprint__formatter@0.6.0.patch"
+    }
+  }
+}

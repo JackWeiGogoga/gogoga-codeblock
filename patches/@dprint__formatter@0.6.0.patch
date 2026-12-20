@@ -1,0 +1,74 @@
+diff --git a/esm/mod.d.ts b/esm/mod.d.ts
+index 6d518a9228448200288d84615437f14ca4244b95..12cd406c6dcff9230f0152769c24dadc2f510a2f 100644
+--- a/esm/mod.d.ts
++++ b/esm/mod.d.ts
+@@ -71,4 +71,5 @@ export declare function createFromBuffer(wasmModuleBuffer: BufferSource, options
+  * @param options - Options for creating the formatter.
+  */
+ export declare function createFromWasmModule(wasmModule: WebAssembly.Module, options?: FormatterOptions): Formatter;
++export declare function createFromWasmModuleAsync(wasmModule: WebAssembly.Module, options?: FormatterOptions): Promise<Formatter>;
+ //# sourceMappingURL=mod.d.ts.map
+diff --git a/esm/mod.js b/esm/mod.js
+index 96bea7aaf5c2dc62105bfdf72350d15049522be1..4d9d33c4deebf506c1cb5549e9301a7fd5e5d1d2 100644
+--- a/esm/mod.js
++++ b/esm/mod.js
+@@ -156,6 +156,18 @@ export function createFromWasmModule(wasmModule, options) {
+         return v4.createFromInstance(wasmInstance, host);
+     }
+ }
++// Older Android WebViews reject synchronous instantiation of large modules.
++export async function createFromWasmModuleAsync(wasmModule, options) {
++    const version = getModuleVersionOrThrow(wasmModule);
++    if (version === 3) {
++        const host = v3.createHost();
++        const wasmInstance = await WebAssembly.instantiate(wasmModule, host.createImportObject());
++        return v3.createFromInstance(wasmInstance, host);
++    }
++    const host = v4.createHost(options);
++    const wasmInstance = await WebAssembly.instantiate(wasmModule, host.createImportObject(wasmModule));
++    return v4.createFromInstance(wasmInstance, host);
++}
+ function getModuleVersionOrThrow(module) {
+     const version = getModuleVersion(module);
+     if (version == null) {
+diff --git a/script/mod.d.ts b/script/mod.d.ts
+index 6d518a9228448200288d84615437f14ca4244b95..12cd406c6dcff9230f0152769c24dadc2f510a2f 100644
+--- a/script/mod.d.ts
++++ b/script/mod.d.ts
+@@ -71,4 +71,5 @@ export declare function createFromBuffer(wasmModuleBuffer: BufferSource, options
+  * @param options - Options for creating the formatter.
+  */
+ export declare function createFromWasmModule(wasmModule: WebAssembly.Module, options?: FormatterOptions): Formatter;
++export declare function createFromWasmModuleAsync(wasmModule: WebAssembly.Module, options?: FormatterOptions): Promise<Formatter>;
+ //# sourceMappingURL=mod.d.ts.map
+diff --git a/script/mod.js b/script/mod.js
+index c6f69027e06be9da597421b7b907ace03d92a5d4..7e6506996426af2ef1bc9232a3beb0dc614a7a4c 100644
+--- a/script/mod.js
++++ b/script/mod.js
+@@ -37,6 +37,7 @@ exports.createContext = createContext;
+ exports.createStreaming = createStreaming;
+ exports.createFromBuffer = createFromBuffer;
+ exports.createFromWasmModule = createFromWasmModule;
++exports.createFromWasmModuleAsync = createFromWasmModuleAsync;
+ require("./_dnt.polyfills.js");
+ const v3 = __importStar(require("./v3.js"));
+ const v4 = __importStar(require("./v4.js"));
+@@ -195,6 +196,18 @@ function createFromWasmModule(wasmModule, options) {
+         return v4.createFromInstance(wasmInstance, host);
+     }
+ }
++// Older Android WebViews reject synchronous instantiation of large modules.
++async function createFromWasmModuleAsync(wasmModule, options) {
++    const version = getModuleVersionOrThrow(wasmModule);
++    if (version === 3) {
++        const host = v3.createHost();
++        const wasmInstance = await WebAssembly.instantiate(wasmModule, host.createImportObject());
++        return v3.createFromInstance(wasmInstance, host);
++    }
++    const host = v4.createHost(options);
++    const wasmInstance = await WebAssembly.instantiate(wasmModule, host.createImportObject(wasmModule));
++    return v4.createFromInstance(wasmInstance, host);
++}
+ function getModuleVersionOrThrow(module) {
+     const version = getModuleVersion(module);
+     if (version == null) {
