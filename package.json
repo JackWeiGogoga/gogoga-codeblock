@@ -1,6 +1,6 @@
 {
   "name": "gogoga-codeblock",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "gogoga Code Block：代码块标题栏、行号、行高亮、折叠和编辑增强",
   "private": true,
   "type": "module",

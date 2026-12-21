@@ -4,6 +4,12 @@ All notable changes to gogoga Code Block are listed here. The format follows [Ke
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-21
+
+### Fixed
+
+- Fixed a build issue that blocked review for the Obsidian Community plugins directory.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added
@@ -19,5 +25,6 @@ All notable changes to gogoga Code Block are listed here. The format follows [Ke
 
 gogoga Code Formatter is a separate plugin currently available by building from source. Enable both plugins to use offline formatters. The 0.1.0 release assets install gogoga Code Block.
 
-[Unreleased]: https://github.com/JackWeiGogoga/gogoga-codeblock/compare/0.1.0...HEAD
+[Unreleased]: https://github.com/JackWeiGogoga/gogoga-codeblock/compare/0.1.1...HEAD
+[0.1.1]: https://github.com/JackWeiGogoga/gogoga-codeblock/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/JackWeiGogoga/gogoga-codeblock/releases/tag/0.1.0

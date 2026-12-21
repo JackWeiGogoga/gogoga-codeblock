@@ -4,6 +4,12 @@ gogoga Code Block 每个版本的主要变化都记在这里。格式参照 [Kee
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-21
+
+### 修复
+
+- 修复了阻塞 Obsidian 社区插件目录审核的构建问题。
+
 ## [0.1.0] - 2026-12-20
 
 ### 新增
@@ -19,5 +25,6 @@ gogoga Code Block 每个版本的主要变化都记在这里。格式参照 [Kee
 
 gogoga Code Formatter 是可从源码构建的独立插件。两个插件都启用后可使用离线格式化。0.1.0 的发布附件用于安装 gogoga Code Block。
 
-[Unreleased]: https://github.com/JackWeiGogoga/gogoga-codeblock/compare/0.1.0...HEAD
+[Unreleased]: https://github.com/JackWeiGogoga/gogoga-codeblock/compare/0.1.1...HEAD
+[0.1.1]: https://github.com/JackWeiGogoga/gogoga-codeblock/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/JackWeiGogoga/gogoga-codeblock/releases/tag/0.1.0
