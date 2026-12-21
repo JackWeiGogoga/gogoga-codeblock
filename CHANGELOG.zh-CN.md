@@ -4,6 +4,8 @@ gogoga Code Block 每个版本的主要变化都记在这里。格式参照 [Kee
 
 ## [Unreleased]
 
+- 可选的 gogoga Code Formatter 从[独立发行页](https://github.com/JackWeiGogoga/gogoga-code-formatter/releases/latest)安装。Code Block 的构建产物为 Code Block 插件。
+
 ## [0.1.1] - 2026-12-21
 
 ### 修复

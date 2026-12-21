@@ -87,7 +87,7 @@ The plugin never rewrites a note on its own: it doesn't fill in missing language
 
 - **Changing the language** in the title bar replaces the first word. In a block with no language, the language is inserted at the start.
 - **Changing the title** replaces only the `title=` part. An older `title:` or `file:` is rewritten as `title="..."`. Clearing the title removes it. A title with `"` is written as `title='...'`.
-- **Formatting** (the button in the title bar, `Shift+Alt+F`, or the command "Format current code block") rewrites the code between the fences and keeps the opening and closing lines as they are. Supported languages: JavaScript, TypeScript, JSX, TSX, DataviewJS, JSON, JSONC, JSON5, CSS, SCSS, Less, HTML, Vue, YAML, Markdown, GraphQL, Java, C, C++, C#, Objective-C, PHP, XML, Rust, Bash, Python, Go and SQL, including dialects such as MySQL, PostgreSQL, SQLite, MariaDB, T-SQL, PL/SQL, BigQuery, Snowflake, Redshift, DuckDB, Hive, Spark SQL and Trino.
+- **Formatting** with [gogoga Code Formatter](../README.md#optional-formatter) rewrites the code between the fences and keeps the opening and closing lines as they are. Use the title bar button, `Shift+Alt+F`, or the command "Format current code block". See the [supported languages](https://github.com/JackWeiGogoga/gogoga-code-formatter#supported-languages).
 - **The editing helpers** (Enter, Tab, Backspace, closing brackets, paste, Toggle comment) change only what you type, like the editor's own keys.
 
 Everything else on the opening line (other parameters, spaces, order) stays exactly as it was. In Live Preview, each change is one undo step.
@@ -127,6 +127,6 @@ A long log that should always show in full, without line numbers.
 ```
 ````
 
-- **Python and Go** use [Ruff](https://github.com/wasm-fmt/ruff_fmt/tree/v0.17.7) and [Go’s standard formatter](https://github.com/wasm-fmt/gofmt/tree/v0.8.0) offline. Python uses the block’s indentation. Go uses gofmt style and accepts files and syntactically complete declaration, statement and expression fragments. A fragment that needs surrounding context can return a syntax error.
+- **Python and Go** are formatted offline. Python uses the block’s indentation. Go uses gofmt style and accepts files and syntactically complete declaration, statement and expression fragments. A fragment that needs surrounding context can return a syntax error.
 
 Enable **Unified syntax highlighting** in the plugin settings to use Shiki in reading view and live preview. Colors follow the current light or dark theme. Other languages, blocks above the highlighting limit, and grammar errors use Obsidian’s native highlighter.

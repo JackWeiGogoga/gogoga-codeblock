@@ -22,7 +22,7 @@ Enter after `{`, `(`, `[`, a Python or YAML `:` or an HTML tag indents one level
 
 ### Optional offline formatting
 
-**gogoga Code Formatter** is a separate plugin, currently available by building from source. **gogoga Code Block 0.1.0** includes the display and editing features. Enable both plugins to use the format button in the title bar, `Shift+Alt+F` or the command "Format current code block". It supports JavaScript, TypeScript, JSON, CSS, HTML, Vue, YAML, Markdown, GraphQL, Java, C, C++, C#, Objective-C, PHP, XML, Rust, Bash, Python, Go and SQL. The formatter includes its offline engines. If the engine reports a parse error, your code stays as it was. The notice includes a line or column when the engine supplies it. Use a fence tagged `bash` for Bash formatting.
+**gogoga Code Formatter** is an optional plugin with its own [installation instructions](#optional-formatter). Enable both plugins to use the format button in the title bar, `Shift+Alt+F` or the command "Format current code block". It supports JavaScript, TypeScript, JSON, CSS, HTML, Vue, YAML, Markdown, GraphQL, Java, C, C++, C#, Objective-C, PHP, XML, Rust, Bash, Python, Go and SQL. The formatter includes its offline engines. If the engine reports a parse error, your code stays as it was. The notice includes a line or column when the engine supplies it. Use a fence tagged `bash` for Bash formatting.
 
 ![Clicking the format button on a JSON file written on one line and a CSS rule squeezed into one line](https://raw.githubusercontent.com/JackWeiGogoga/gogoga-codeblock/main/docs/readme/format-en.gif)
 
@@ -50,9 +50,13 @@ Install **gogoga Code Block** from the GitHub release.
    - `.obsidian` is a hidden folder: press `⌘ ⇧ .` in Finder on macOS; on Windows, tick **Hidden items** under **View** in File Explorer.
 3. Restart Obsidian (or click the refresh button under Settings → Community plugins), then enable **gogoga Code Block** in the list of installed plugins.
 
+### Optional formatter
+
+Download `main.js` and `manifest.json` from the same [gogoga Code Formatter release](https://github.com/JackWeiGogoga/gogoga-code-formatter/releases/latest). Copy them to `.obsidian/plugins/gogoga-code-formatter/` and enable both plugins. The [Formatter repository](https://github.com/JackWeiGogoga/gogoga-code-formatter) also has its source build instructions.
+
 ### Build from source
 
-For a local build, run `pnpm install --frozen-lockfile` and `pnpm build`. Copy `dist/gogoga-codeblock` and, for formatting, `dist/gogoga-code-formatter` into the vault's `.obsidian/plugins/` folder. Enable the plugins you installed. The formatter currently has no separate download or Community Plugins listing.
+For a local Code Block build, run `pnpm install --frozen-lockfile` and `pnpm build`. Copy `dist/gogoga-codeblock` into the vault's `.obsidian/plugins/` folder and enable gogoga Code Block.
 
 ## Usage
 

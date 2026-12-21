@@ -1,4 +1,2 @@
 allowBuilds:
   esbuild: true
-patchedDependencies:
-  '@dprint/formatter@0.6.0': patches/@dprint__formatter@0.6.0.patch

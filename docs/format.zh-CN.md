@@ -87,7 +87,7 @@ gogoga Code Block 没有自己的文件格式。代码块就是标准的 Markdow
 
 - **改语言**（在标题栏上）：换掉第一个词；没写语言的代码块，把语言插到最前面。
 - **改标题**：只换 `title=` 那一段；旧写法 `title:`、`file:` 换成 `title="..."`；清空就删掉标题；标题里有 `"` 时写成 `title='...'`。
-- **格式化**（标题栏上的按钮、`Shift+Alt+F`、命令「格式化当前代码块」）：只改两道围栏中间的代码，开头和结尾那行不动。支持 JavaScript、TypeScript、JSX、TSX、DataviewJS、JSON、JSONC、JSON5、CSS、SCSS、Less、HTML、Vue、YAML、Markdown、GraphQL、Java、C、C++、C#、Objective-C、PHP、XML、Rust、Bash、Python、Go 和 SQL，SQL 含 MySQL、PostgreSQL、SQLite、MariaDB、T-SQL、PL/SQL、BigQuery、Snowflake、Redshift、DuckDB、Hive、Spark SQL、Trino 等方言。
+- 安装并启用 [gogoga Code Formatter](../README.zh-CN.md#安装可选的格式化插件)后，可以通过标题栏按钮、`Shift+Alt+F` 或命令「格式化当前代码块」格式化。只改两道围栏中间的代码，开头和结尾那行不动。详见[支持的语言](https://github.com/JackWeiGogoga/gogoga-code-formatter#supported-languages)。
 - **编辑增强**（回车、Tab、退格、右括号、粘贴、切换注释）：只改你正在输入的地方，和编辑器自带的按键一样。
 
 开头那行里别的东西（其他参数、空格、顺序）一字不动。实时预览里每次改动都能一次撤销。
@@ -127,8 +127,8 @@ services:
 ```
 ````
 
-- **Python 和 Go** 分别用 [Ruff](https://github.com/wasm-fmt/ruff_fmt/tree/v0.17.7) 和 [Go 标准格式化器](https://github.com/wasm-fmt/gofmt/tree/v0.8.0) 离线格式化。Python 沿用块内缩进。Go 使用 gofmt 风格，接受完整文件，以及语法完整的声明、语句和表达式片段。缺少上下文的片段可能会报语法错误。
+- **Python 和 Go** 在本地离线格式化。Python 沿用块内缩进。Go 使用 gofmt 风格，接受完整文件，以及语法完整的声明、语句和表达式片段。缺少上下文的片段可能会报语法错误。
 
 在插件设置中打开**统一语法高亮**，阅读视图和实时预览会使用 Shiki，并随 Obsidian 的亮暗模式切换配色。未内置的语言、超出大小限制的代码块和语法着色失败的块沿用 Obsidian 原生高亮。
 
-[离线引擎与手测入口](offline-engines.md)
+[离线引擎与许可证](offline-engines.md)

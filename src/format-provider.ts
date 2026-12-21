@@ -32,16 +32,3 @@ export function watchFormatter(app: App, update: (provider: FormatProvider | nul
   window.dispatchEvent(new CustomEvent(REQUEST, { detail: app }));
   return () => window.removeEventListener(CHANGED, changed);
 }
-
-export function provideFormatter(app: App, provider: FormatProvider): () => void {
-  const announce = (provider: FormatProvider | null) => window.dispatchEvent(new CustomEvent(CHANGED, { detail: { app, provider } }));
-  const request = (event: Event) => {
-    if ((event as CustomEvent<App>).detail === app) announce(provider);
-  };
-  window.addEventListener(REQUEST, request);
-  announce(provider);
-  return () => {
-    window.removeEventListener(REQUEST, request);
-    announce(null);
-  };
-}

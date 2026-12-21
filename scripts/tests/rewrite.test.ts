@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { findFences, splitLines } from "../../src/core/fence";
-import { formatCode } from "../../src/core/format";
 import { blockBody } from "../../src/core/prefix";
 import { editLang, editTitle, type InfoEdit } from "../../src/core/info";
 import { changeBody, changeInfo, findRaw, rawOf, rewriteBlock, type Sure } from "../../src/core/rewrite";
@@ -90,15 +89,14 @@ test("随机压力（4.6 第 9 条）：每行加一个字、插空行，块外�
   }
 });
 
-test("真的格式化器放进各种容器：前缀完整，再格式化一次不变", async () => {
+test("将格式化结果写入各种容器：保留 Markdown 前缀", () => {
   const boxes: [string, string][] = [["", ""], ["- 项\n  ", "  "], ["- 项\n\t", "\t"], ["> ", "> "], ["> [!note] 题\n> ", "> "], ["> > ", "> > "]];
+  const formatted = ["if (a) {", "  b();", "", "  c();", "}"];
   for (const [lead, pre] of boxes) {
     const text = `前文\n\n${lead}\`\`\`js\n${pre}if(a){b()\n${pre.trimEnd()}\n${pre}c()}\n${pre}\`\`\`\n\n后文`;
-    const { raw, body } = raws(text)[0];
-    const r = await formatCode("js", body!.join("\n"), { unit: "  ", cursor: null });
-    assert.ok(r.ok);
-    const want = ["if (a) {", "  b();", "", "  c();", "}"].map((l) => (l ? pre + l : pre.trimEnd() === ">" || pre.includes(">") ? pre.trimEnd() : "")).join("\n");
-    assert.equal(put(text, raw, r.code.split("\n")), `前文\n\n${lead}\`\`\`js\n${want}\n${pre}\`\`\`\n\n后文`);
+    const { raw } = raws(text)[0];
+    const want = formatted.map((line) => (line ? pre + line : pre.trimEnd())).join("\n");
+    assert.equal(put(text, raw, formatted), `前文\n\n${lead}\`\`\`js\n${want}\n${pre}\`\`\`\n\n后文`);
   }
 });
 

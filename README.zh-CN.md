@@ -22,7 +22,7 @@
 
 ### 可选离线格式化
 
-**gogoga Code Formatter** 是独立的可选插件，目前可从源码构建。**gogoga Code Block 0.1.0** 提供显示和编辑功能。两个插件都启用后，可以点标题栏的格式化按钮、按 `Shift+Alt+F` 或执行命令「格式化当前代码块」。支持 JavaScript、TypeScript、JSON、CSS、HTML、Vue、YAML、Markdown、GraphQL、Java、C、C++、C#、Objective-C、PHP、XML、Rust、Bash、Python、Go 和 SQL。格式化插件内置离线引擎。引擎报告解析错误时保留原文，有位置时会显示行号或列号。Bash 格式化请用 `bash` 标记围栏。
+**gogoga Code Formatter** 是[单独安装的可选插件](#安装可选的格式化插件)。两个插件都启用后，可以点标题栏的格式化按钮、按 `Shift+Alt+F` 或执行命令「格式化当前代码块」。支持 JavaScript、TypeScript、JSON、CSS、HTML、Vue、YAML、Markdown、GraphQL、Java、C、C++、C#、Objective-C、PHP、XML、Rust、Bash、Python、Go 和 SQL。格式化插件内置离线引擎。引擎报告解析错误时保留原文，有位置时会显示行号或列号。Bash 格式化请用 `bash` 标记围栏。
 
 ![点格式化按钮，整理挤在一行里的 JSON 和 CSS](https://raw.githubusercontent.com/JackWeiGogoga/gogoga-codeblock/main/docs/readme/format-zh.gif)
 
@@ -50,9 +50,13 @@
    - `.obsidian` 是隐藏文件夹：macOS 在访达里按 `⌘ ⇧ .` 显示；Windows 在文件资源管理器的**查看**里勾选**隐藏的项目**。
 3. 重启 Obsidian（或者在 设置 → 第三方插件 里点刷新按钮），在已安装插件列表里启用 **gogoga Code Block**。
 
+### 安装可选的格式化插件
+
+从同一个 [gogoga Code Formatter 发行版本](https://github.com/JackWeiGogoga/gogoga-code-formatter/releases/latest)下载 `main.js` 和 `manifest.json`，放进库的 `.obsidian/plugins/gogoga-code-formatter/`，然后启用两个插件。源码构建方法见 [Formatter 仓库](https://github.com/JackWeiGogoga/gogoga-code-formatter/blob/main/README.zh-CN.md)。
+
 ### 从源码构建
 
-从源码安装时，运行 `pnpm install --frozen-lockfile` 和 `pnpm build`。将 `dist/gogoga-codeblock` 整个目录复制到库的 `.obsidian/plugins/`，需要格式化时再复制 `dist/gogoga-code-formatter`。在第三方插件设置里启用已安装的插件。目前格式化插件没有独立下载，也未在插件市场上架。
+构建 Code Block 时，运行 `pnpm install --frozen-lockfile` 和 `pnpm build`。将 `dist/gogoga-codeblock` 整个目录复制到库的 `.obsidian/plugins/`，再启用 gogoga Code Block。
 
 ## 用法
 

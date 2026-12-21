@@ -1,4 +1,3 @@
-import { readFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 
@@ -12,21 +11,6 @@ function gzipAsset(bytes) {
 export const offlineAssets = {
   name: "bundle-offline-assets",
   setup(build) {
-    // The PHP browser bundle declares Node imports for optional Composer
-    // discovery. Fenced blocks use an explicit PHP version and no config files.
-    build.onResolve({ filter: /^(?:fs|path)$/ }, ({ path, importer }) => {
-      if (/[/\\]@prettier[/\\]plugin-php[/\\]standalone\.js$/.test(importer)) {
-        return { path, namespace: "php-browser-only" };
-      }
-    });
-    build.onLoad({ filter: /.*/, namespace: "php-browser-only" }, () => ({
-      contents: "module.exports = {};",
-      loader: "js",
-    }));
-    build.onLoad({ filter: /(?:ruff_fmt_bg|gofmt|clang-format|shfmt|[/\\]@dprint[/\\]rustfmt[/\\]plugin)\.wasm$/ }, async ({ path }) => ({
-      contents: gzipAsset(await readFile(path)),
-      loader: "binary",
-    }));
     // The selected Shiki language modules export only TextMate grammar data.
     // Serialize and compress that data, including each grammar's embeddings.
     build.onLoad({ filter: /[/\\]@shikijs[/\\]langs[/\\]dist[/\\][^/\\]+\.mjs$/ }, async ({ path }) => {

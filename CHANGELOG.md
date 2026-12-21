@@ -4,6 +4,8 @@ All notable changes to gogoga Code Block are listed here. The format follows [Ke
 
 ## [Unreleased]
 
+- Install the optional gogoga Code Formatter from its [own release](https://github.com/JackWeiGogoga/gogoga-code-formatter/releases/latest). Building Code Block produces the Code Block plugin.
+
 ## [0.1.1] - 2026-12-21
 
 ### Fixed
