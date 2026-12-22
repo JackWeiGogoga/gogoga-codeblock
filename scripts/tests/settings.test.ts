@@ -15,8 +15,8 @@ test("设置：没存过 / 存坏了都回到默认值", () => {
 });
 
 test("设置：存过的值保留，不认识的字段丢掉", () => {
-  assert.deepEqual(normalizeSettings({ whatsNew: false, lastSeenVersion: "0.1.0", junk: 1 }), { appearance: true, lineNumbers: true, shiki: false, foldLines: 30, editing: true, whatsNew: false, lastSeenVersion: "0.1.0" });
-  assert.deepEqual(normalizeSettings({ appearance: false, lineNumbers: false }), { appearance: false, lineNumbers: false, shiki: false, foldLines: 30, editing: true, whatsNew: true });
+  assert.deepEqual(normalizeSettings({ whatsNew: false, lastSeenVersion: "0.1.0", junk: 1 }), { ...DEFAULT_SETTINGS, whatsNew: false, lastSeenVersion: "0.1.0" });
+  assert.deepEqual(normalizeSettings({ appearance: false, lineNumbers: false }), { ...DEFAULT_SETTINGS, appearance: false, lineNumbers: false });
 });
 
 test("设置：外观和行号默认开（规划拍板问题 2、F1）", () => {

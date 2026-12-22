@@ -1,5 +1,4 @@
 import { getLanguage, Platform, Plugin, setIcon } from "obsidian";
-import type { EditorView } from "@codemirror/view";
 import { Highlighting } from "./core/highlight";
 import { type CodeBlockSettings, normalizeSettings } from "./core/settings";
 import { setLanguage } from "./editor/i18n";
@@ -7,7 +6,7 @@ import { watchFormatter } from "./format-provider";
 import { ConflictWatch } from "./obsidian/conflicts";
 import { Formatting } from "./obsidian/format";
 import { HeaderEdits } from "./obsidian/header-edit";
-import { liveExtension, type LiveHost, refreshEffect } from "./obsidian/live-preview";
+import { liveExtension, type LiveHost } from "./obsidian/live-preview";
 import { Editing } from "./obsidian/editing";
 import { registeredLangs } from "./obsidian/others";
 import { ReadingBlocks } from "./obsidian/reading";
@@ -16,6 +15,7 @@ import { initWhatsNew } from "./shared/whatsnew";
 import { WHATS_NEW } from "./whatsnew-data";
 
 export default class CodeBlockPlugin extends Plugin {
+  private refreshLive?: () => void;
   settings!: CodeBlockSettings;
   conflicts!: ConflictWatch;
   private reading: ReadingBlocks | null = null;
@@ -35,13 +35,13 @@ export default class CodeBlockPlugin extends Plugin {
     this.appearance = this.settings.appearance;
     const formatting = new Formatting(this.app, { keys: () => this.settings.editing, reveal: (view, line) => live.folds.reveal(view, line) });
     const edits = new HeaderEdits(this.app);
-    const highlighting = new Highlighting();
+    let highlighting = new Highlighting(this.settings);
     this.register(() => highlighting.dispose());
     this.edits = edits;
     this.registerEditorExtension(edits.extension());
     const host: LiveHost = {
       edits,
-      highlighting,
+      get highlighting() { return highlighting; },
       settings: () => this.settings,
       registered: registeredLangs,
       touch: Platform.isMobile,
@@ -58,6 +58,13 @@ export default class CodeBlockPlugin extends Plugin {
       formatEditor: (view, line) => formatting.inEditor(view, line),
     };
     const live = liveExtension(host);
+    this.refreshLive = () => {
+      if (!highlighting.matches(this.settings)) {
+        highlighting.dispose();
+        highlighting = new Highlighting(this.settings);
+      }
+      live.refreshSettings();
+    };
     this.registerEditorExtension(live.extension);
     formatting.register(this);
     this.reading = new ReadingBlocks(this.app, host, live.folds, formatting);
@@ -107,10 +114,7 @@ export default class CodeBlockPlugin extends Plugin {
 
   /** 设置变了：所有打开的编辑器重算装饰，阅读视图跟着改 */
   refresh(): void {
-    this.app.workspace.iterateAllLeaves((leaf) => {
-      const cm = (leaf.view as unknown as { editor?: { cm?: EditorView } }).editor?.cm;
-      cm?.dispatch({ effects: refreshEffect.of(null) });
-    });
+    this.refreshLive?.();
     const flipped = this.appearance !== this.settings.appearance;
     this.appearance = this.settings.appearance;
     this.reading?.refresh(flipped);

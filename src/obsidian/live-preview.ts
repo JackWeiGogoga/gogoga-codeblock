@@ -236,7 +236,7 @@ export interface LiveFolds {
   reveal(view: EditorView, line: number): void;
 }
 
-export function liveExtension(host: LiveHost): { extension: Extension; folds: LiveFolds; refreshFormatting(): void } {
+export function liveExtension(host: LiveHost): { extension: Extension; folds: LiveFolds; refreshFormatting(): void; refreshSettings(): void } {
   const editors = new Set<EditorView>();
   const compute = (state: EditorState): Model => {
     const s = host.settings();
@@ -456,7 +456,7 @@ export function liveExtension(host: LiveHost): { extension: Extension; folds: Li
   const lineDecos = ViewPlugin.fromClass(
     class {
       decorations: DecorationSet;
-      private readonly requested = new Set<string>();
+      private readonly requested = new Map<string, Highlighting>();
       private destroyed = false;
       private deferred = false;
       constructor(view: EditorView) {
@@ -488,9 +488,11 @@ export function liveExtension(host: LiveHost): { extension: Extension; folds: Li
         const text = stripPrefix(lines, bk.contentPrefix)?.body.join("\n");
         if (!text || !canHighlight(text)) return null;
         if (host.highlighting.loaded(lang)) return host.highlighting.tokens(lang, text);
-        if (!this.requested.has(lang)) {
-          this.requested.add(lang);
-          void host.highlighting.load(lang).then((loaded) => {
+        if (this.requested.get(lang) !== host.highlighting) {
+          const service = host.highlighting;
+          this.requested.set(lang, service);
+          void service.load(lang).then((loaded) => {
+            if (this.requested.get(lang) === service) this.requested.delete(lang);
             if (loaded && !this.destroyed) view.dispatch({ effects: colorsReady.of(null) });
           });
         }
@@ -513,6 +515,11 @@ export function liveExtension(host: LiveHost): { extension: Extension; folds: Li
             if (bk.end < first || bk.open > last) continue;
             if (!colors.has(v)) colors.set(v, this.colors(view, v));
             const tokenLines = colors.get(v);
+            const palette = tokenLines ? host.highlighting.style : "";
+            if (palette && bk.open >= first && bk.open <= last) {
+              const start = doc.line(bk.open + 1).from;
+              b.add(start, start, Decoration.line({ class: "ggc-themed", attributes: { style: palette } }));
+            }
             const hl = new Set(v.highlight);
             const digits = String(v.start + Math.max(bk.to - bk.from - 1, 0)).length;
             for (let i = Math.max(bk.from, first); i < Math.min(bk.to, last + 1); i++) {
@@ -531,7 +538,9 @@ export function liveExtension(host: LiveHost): { extension: Extension; folds: Li
               const indent = v.lineNumbers && bk.contentPrefix;
               if (v.lineNumbers) cls += ` ggc-has-ln ggc-d${Math.min(digits, 6)}`;
               if (indent) cls += " ggc-in";
-              const attributes = indent ? { style: `--ggc-pre: ${prefixWidth(bk.contentPrefix)}; --ggc-own: ${prefixWidth(line.text.slice(0, at))}` } : undefined;
+              if (palette) cls += " ggc-themed";
+              const prefix = indent ? `--ggc-pre: ${prefixWidth(bk.contentPrefix)}; --ggc-own: ${prefixWidth(line.text.slice(0, at))};` : "";
+              const attributes = prefix || palette ? { style: prefix + palette } : undefined;
               b.add(line.from, line.from, Decoration.line({ class: cls, attributes }));
               let pos = line.from + at;
               if (v.lineNumbers) b.add(pos, pos, Decoration.widget({ widget: new LineNoWidget(v.start + row, digits), side: -1 }));
@@ -543,7 +552,7 @@ export function liveExtension(host: LiveHost): { extension: Extension; folds: Li
             }
             if (bk.close >= first && bk.close <= last && bk.close >= 0) {
               const end = doc.line(bk.close + 1);
-              b.add(end.from, end.from, Decoration.line({ class: "ggc-end" }));
+              b.add(end.from, end.from, Decoration.line(palette ? { class: "ggc-end ggc-themed", attributes: { style: palette } } : { class: "ggc-end" }));
             }
           }
           done = Math.max(done, last);
@@ -610,6 +619,9 @@ export function liveExtension(host: LiveHost): { extension: Extension; folds: Li
 
   return {
     extension: [modelField, hoverField, foldField, headerField, foldDecoField, lineDecos, hoverMarks, autoUnfold],
+    refreshSettings() {
+      for (const view of editors) view.dispatch({ effects: refreshEffect.of(null) });
+    },
     refreshFormatting() {
       for (const view of editors) view.dispatch({ effects: formatterChanged.of(null) });
     },

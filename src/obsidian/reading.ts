@@ -645,6 +645,10 @@ class BlockDeco {
 
     const lang = this.colorLang();
     const tokenLines = lang && host.highlighting.tokens(lang, this.text.replace(/\n$/, ""));
+    if (tokenLines) {
+      pre.addClass("ggc-themed");
+      pre.setCssProps(host.highlighting.props);
+    }
     if (!this.ready && !tokenLines) {
       // 还没高亮、没拆行：先按行数限住高度，免得长代码闪一下全高
       if (state === "partial") {
@@ -696,7 +700,10 @@ class BlockDeco {
     this.header = this.bar = null;
     if (this.kept) this.code.replaceChildren(...this.kept);
     this.kept = null;
-    this.pre.removeClass("ggc-pre", "is-full");
+    if (this.pre.hasClass("ggc-themed")) {
+      for (const key of Array.from(this.pre.style)) if (key.startsWith("--ggc-")) this.pre.style.removeProperty(key);
+    }
+    this.pre.removeClass("ggc-pre", "is-full", "ggc-themed");
     this.code.removeClass("ggc-code", "is-split", "is-clipped");
     this.code.setCssProps({ "--ggc-rows": "" });
     for (const el of [this.pre, this.code]) {

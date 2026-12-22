@@ -146,7 +146,7 @@
 - **显示行号**（默认开）：单个代码块可以用 `showLineNumbers`、`showLineNumbers=false`、`showLineNumbers=10` 另外指定。
 - **长代码自动收起：超过多少行**（默认 30）：填 0 不收起。
 - **代码块里的编辑增强**（默认开）：回车、Tab、退格、右括号、粘贴、切换注释、全选和 `Shift+Alt+F`。
-- **统一语法高亮**默认关闭。开启后，实时预览和阅读视图可用 Shiki 为内置语言着色。源码模式、不支持的语言、超长代码或着色失败时沿用 Obsidian 原生高亮。
+- **统一语法高亮**默认关闭。开启后，实时预览和阅读视图可用 Shiki 为内置语言着色。源码模式、不支持的语言、超长代码或着色失败时沿用 Obsidian 原生高亮。浅色和深色模式可分别从 15 套内置配色中选择，也可导入不超过 512 KB 的 VS Code JSON 或 JSONC 文件。代码块底色随所选配色变化。遇到依赖其他文件的配色，请在 VS Code 运行 `Developer: Generate Color Theme From Current Settings`，再导入导出的完整文件。
 - **更新后提示新内容**（默认开）。
 
 </details>

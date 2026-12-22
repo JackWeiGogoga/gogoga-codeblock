@@ -146,7 +146,7 @@ Turn off "Better editing inside code blocks" in the settings to get Obsidian's o
 - **Show line numbers** (on by default): a single block can override it with `showLineNumbers`, `showLineNumbers=false` or `showLineNumbers=10`.
 - **Collapse long code blocks after** (30 by default): 0 turns it off.
 - **Better editing inside code blocks** (on by default): Enter, Tab, Backspace, closing brackets, paste, Toggle comment, Select all and `Shift+Alt+F`.
-- **Unified syntax highlighting** (off by default) uses Shiki for bundled languages in Live Preview and reading view. Source mode and unsupported, oversized or failed highlights use Obsidian’s colors.
+- **Unified syntax highlighting** (off by default) uses Shiki for bundled languages in Live Preview and reading view. Source mode and unsupported, oversized or failed highlights use Obsidian’s colors. Choose separately for light and dark mode from 15 built-in themes, or import a VS Code JSON or JSONC file up to 512 KB. The block background follows the selected theme. For themes that inherit colors, run `Developer: Generate Color Theme From Current Settings` in VS Code and import the exported file.
 - **Show what's new after updates** (on by default).
 
 </details>

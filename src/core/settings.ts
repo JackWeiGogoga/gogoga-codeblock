@@ -1,3 +1,4 @@
+import { builtins, type CustomTheme, savedThemes } from "./themes";
 /** 设置的数据模型（纯 TS，单测直接用；设置页在 obsidian/settings.ts） */
 
 export interface CodeBlockSettings {
@@ -7,6 +8,9 @@ export interface CodeBlockSettings {
   lineNumbers: boolean;
   /** 两种视图使用同一套语法配色 */
   shiki: boolean;
+  shikiLightTheme: string;
+  shikiDarkTheme: string;
+  customThemes: CustomTheme[];
   /** 长代码自动收起：超过多少行（内容行）只显示前这么多行；0 = 不收起 */
   foldLines: number;
   /** 代码块里的编辑增强（回车、Tab、注释、粘贴…）总开关；关掉按键全是原生行为 */
@@ -23,6 +27,9 @@ export const DEFAULT_SETTINGS: CodeBlockSettings = {
   appearance: true,
   lineNumbers: true,
   shiki: false,
+  shikiLightTheme: "light-plus",
+  shikiDarkTheme: "dark-plus",
+  customThemes: [],
   foldLines: 30,
   editing: true,
   whatsNew: true,
@@ -50,10 +57,16 @@ export type ToggleKey = (typeof TOGGLE_KEYS)[number];
 export function normalizeSettings(saved: unknown): CodeBlockSettings {
   const s = saved && typeof saved === "object" ? (saved as Partial<CodeBlockSettings>) : {};
   const bool = (k: ToggleKey) => (typeof s[k] === "boolean" ? s[k] : DEFAULT_SETTINGS[k]);
+  const customThemes = savedThemes(s.customThemes);
+  const ids = new Set([...builtins, ...customThemes].map(theme => theme.id));
+  const selected = (key: "shikiLightTheme" | "shikiDarkTheme") => s[key] && ids.has(s[key]) ? s[key] : DEFAULT_SETTINGS[key];
   const out: CodeBlockSettings = {
     appearance: bool("appearance"),
     lineNumbers: bool("lineNumbers"),
     shiki: bool("shiki"),
+    customThemes,
+    shikiLightTheme: selected("shikiLightTheme"),
+    shikiDarkTheme: selected("shikiDarkTheme"),
     foldLines: normalizeFoldLines(s.foldLines),
     editing: bool("editing"),
     whatsNew: bool("whatsNew"),
@@ -61,4 +74,11 @@ export function normalizeSettings(saved: unknown): CodeBlockSettings {
   if (typeof s.lastSeenVersion === "string") out.lastSeenVersion = s.lastSeenVersion;
   if (Array.isArray(s.ignoredConflicts)) out.ignoredConflicts = s.ignoredConflicts.filter((x): x is string => typeof x === "string");
   return out;
+}
+
+export function deleteTheme(settings: CodeBlockSettings, id: string): void {
+  settings.customThemes = settings.customThemes.filter(theme => theme.id !== id);
+  for (const key of ["shikiLightTheme", "shikiDarkTheme"] as const) {
+    if (settings[key] === id) settings[key] = DEFAULT_SETTINGS[key];
+  }
 }

@@ -11,11 +11,11 @@ function gzipAsset(bytes) {
 export const offlineAssets = {
   name: "bundle-offline-assets",
   setup(build) {
-    // The selected Shiki language modules export only TextMate grammar data.
+    // The selected Shiki modules export only grammar or theme data.
     // Serialize and compress that data, including each grammar's embeddings.
-    build.onLoad({ filter: /[/\\]@shikijs[/\\]langs[/\\]dist[/\\][^/\\]+\.mjs$/ }, async ({ path }) => {
-      const { default: grammars } = await import(pathToFileURL(path).href);
-      const packed = gzipAsset(JSON.stringify(grammars)).toString("base64");
+    build.onLoad({ filter: /[/\\]@shikijs[/\\](?:langs|themes)[/\\]dist[/\\][^/\\]+\.mjs$/ }, async ({ path }) => {
+      const { default: data } = await import(pathToFileURL(path).href);
+      const packed = gzipAsset(JSON.stringify(data)).toString("base64");
       return {
         contents: `import { gunzipSync, strFromU8 } from "fflate";
           export default JSON.parse(strFromU8(gunzipSync(Uint8Array.from(atob(${JSON.stringify(packed)}), char => char.charCodeAt(0)))));`,

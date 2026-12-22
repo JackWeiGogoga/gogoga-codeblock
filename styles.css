@@ -299,3 +299,44 @@ pre.ggc-pre > .ggc-header.is-touch { padding: 0 var(--ggc-btns) 0 16px; }
 .is-mobile .markdown-source-view.mod-cm6 .cm-line.ggc-barline { min-height: 32px; }
 .is-mobile .markdown-source-view.mod-cm6 .cm-line.ggc-barline > .ggc-foldbar-wrap { vertical-align: top; }
 .is-mobile pre.ggc-pre > .ggc-foldbar-wrap { padding-bottom: 0; }
+
+/* Local to successfully tokenized blocks. Each mode can use either palette. */
+.ggc-themed {
+  --ggc-bg: var(--ggc-bg-light);
+  --ggc-fg: var(--ggc-fg-light);
+  --interactive-accent: var(--ggc-accent-light);
+  --color-green: var(--ggc-green-light);
+  --color-red: var(--ggc-red-light);
+  --code-background: var(--ggc-bg);
+  --code-normal: var(--ggc-fg);
+  --text-normal: var(--ggc-fg);
+  --text-muted: color-mix(in srgb, var(--ggc-fg) 85%, var(--ggc-bg));
+  --text-faint: color-mix(in srgb, var(--ggc-fg) 73%, var(--ggc-bg));
+  --text-accent: var(--interactive-accent);
+  --icon-color: var(--text-muted);
+  --icon-color-hover: var(--ggc-fg);
+  --background-modifier-hover: color-mix(in srgb, var(--ggc-fg) 14%, transparent);
+  --background-modifier-border: color-mix(in srgb, var(--ggc-fg) 24%, var(--ggc-bg));
+  --background-modifier-border-focus: var(--interactive-accent);
+  --text-selection: color-mix(in srgb, var(--interactive-accent) 32%, transparent);
+}
+.theme-dark .ggc-themed {
+  --ggc-bg: var(--ggc-bg-dark);
+  --ggc-fg: var(--ggc-fg-dark);
+  --interactive-accent: var(--ggc-accent-dark);
+  --color-green: var(--ggc-green-dark);
+  --color-red: var(--ggc-red-dark);
+}
+.markdown-source-view.mod-cm6 .cm-line.ggc-themed,
+.markdown-rendered pre.ggc-pre.ggc-themed,
+.markdown-rendered pre.ggc-themed > code.ggc-code,
+.ggc-themed input.ggc-title-input {
+  background-color: var(--ggc-bg) !important;
+  border-color: var(--background-modifier-border);
+  color: var(--ggc-fg) !important;
+}
+.ggc-themed, .ggc-themed * { caret-color: var(--ggc-fg) !important; }
+.ggc-themed::selection, .ggc-themed *::selection { background-color: var(--text-selection) !important; }
+.ggc-themed .ggc-btn.clickable-icon:not(.is-copied) { color: var(--text-muted); }
+.ggc-themed .ggc-btn.clickable-icon:hover { color: var(--ggc-fg); background-color: var(--background-modifier-hover); }
+.ggc-themed.ggc-raw span, .ggc-themed.ggc-end .cm-formatting { color: var(--ggc-fg); }

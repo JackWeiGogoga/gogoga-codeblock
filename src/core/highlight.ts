@@ -1,4 +1,6 @@
-import type { HighlighterCore, LanguageRegistration } from "shiki/core";
+import type { HighlighterCore, LanguageRegistration, ThemeRegistration } from "shiki/core";
+import { builtins, type CustomTheme, isDark } from "./themes";
+import { DEFAULT_SETTINGS, type CodeBlockSettings } from "./settings";
 import { normalizeLang } from "./lang";
 
 // Individual imports keep the full Shiki bundle out of main.js.
@@ -34,19 +36,47 @@ export function highlightLanguage(word: string): string | null {
   return grammars.has(id) ? id : null;
 }
 
-const themes = { light: "light-plus", dark: "dark-plus" };
+
 const TOKENIZE_TIME_LIMIT = 100;
 export const MAX_HIGHLIGHT_LENGTH = 24_000;
 
-async function createHighlighter(): Promise<HighlighterCore> {
-  const [core, engine, light, dark] = await Promise.all([
-    import("shiki/core"), import("shiki/engine/javascript"), import("@shikijs/themes/light-plus"), import("@shikijs/themes/dark-plus"),
+async function themeData(id: string, custom: CustomTheme[]): Promise<ThemeRegistration> {
+  const entry = builtins.find(x => x.id === id);
+  if (entry) return (await entry.load()).default;
+  const { type, bg, fg, tokenColors } = custom.find(x => x.id === id)!;
+  return { name: id, type, bg, fg, tokenColors };
+}
+
+async function createHighlighter(ids: string[], custom: CustomTheme[]): Promise<HighlighterCore> {
+  const [core, engine, themes] = await Promise.all([
+    import("shiki/core"), import("shiki/engine/javascript"), Promise.all(ids.map(id => themeData(id, custom))),
   ]);
   return core.createHighlighterCoreSync({
-    engine: engine.createJavaScriptRegexEngine(),
-    themes: [light.default, dark.default],
-    langs: [],
+    engine: engine.createJavaScriptRegexEngine(), themes, langs: [],
   });
+}
+
+export async function verifyTheme(theme: CustomTheme): Promise<void> {
+  const core = await createHighlighter([theme.id], [theme]);
+  try {
+    core.loadLanguageSync((await import("@shikijs/langs/javascript")).default);
+    core.codeToTokensBase("const n = 42;", { lang: "javascript", theme: theme.id });
+  } finally {
+    core.dispose();
+  }
+}
+
+function palette(core: HighlighterCore, id: string, mode: string): Record<string, string> {
+  const theme = core.getTheme(id);
+  const bg = theme.colors?.["editor.background"] ?? theme.bg;
+  const fg = theme.colors?.["editor.foreground"] ?? theme.fg;
+  const dark = isDark(bg);
+  return {
+    [`--ggc-bg-${mode}`]: bg, [`--ggc-fg-${mode}`]: fg,
+    [`--ggc-accent-${mode}`]: dark ? "#91bcff" : "#1759b2",
+    [`--ggc-green-${mode}`]: dark ? "#64dc93" : "#08733b",
+    [`--ggc-red-${mode}`]: dark ? "#ff8585" : "#be2637",
+  };
 }
 
 /** Bound work on large blocks and keep the native highlighter for those inputs. */
@@ -60,6 +90,23 @@ export class Highlighting {
   private readonly loads = new Map<string, Promise<boolean>>();
   private readonly cache = new Map<string, TokenLines | null>();
   private disposed = false;
+  private readonly themes: { light: string; dark: string };
+  private readonly custom: CustomTheme[];
+  props: Record<string, string> = {};
+  style = "";
+
+  constructor(settings: CodeBlockSettings = DEFAULT_SETTINGS) {
+    this.themes = { light: settings.shikiLightTheme, dark: settings.shikiDarkTheme };
+    this.custom = settings.customThemes.filter(item => Object.values(this.themes).includes(item.id));
+  }
+
+  matches(settings: CodeBlockSettings): boolean {
+    return settings.shikiLightTheme === this.themes.light && settings.shikiDarkTheme === this.themes.dark;
+  }
+
+  loadedThemes(): string[] {
+    return this.ready?.getLoadedThemes() ?? [];
+  }
 
   loaded(lang: string): boolean {
     return this.ready?.getLoadedLanguages().includes(lang) ?? false;
@@ -70,9 +117,13 @@ export class Highlighting {
     if (!grammar || this.disposed) return Promise.resolve(false);
     const existing = this.loads.get(lang);
     if (existing) return existing;
-    this.core ??= createHighlighter().then((core) => {
+    this.core ??= createHighlighter([...new Set(Object.values(this.themes))], this.custom).then((core) => {
       if (this.disposed) core.dispose();
-      else this.ready = core;
+      else {
+        this.ready = core;
+        this.props = { ...palette(core, this.themes.light, "light"), ...palette(core, this.themes.dark, "dark") };
+        this.style = Object.entries(this.props).map(([key, value]) => key + ":" + value).join(";");
+      }
       return core;
     });
     const pending = Promise.all([this.core, grammar()]).then(([core, module]) => {
@@ -99,7 +150,7 @@ export class Highlighting {
       // the last token to the end of a timed-out line, so text equality alone
       // cannot distinguish a partial result from complete highlighting.
       const start = Date.now();
-      const lines = this.ready.codeToTokensWithThemes(text, { lang, themes, tokenizeTimeLimit: TOKENIZE_TIME_LIMIT });
+      const lines = this.ready.codeToTokensWithThemes(text, { lang, themes: this.themes, tokenizeTimeLimit: TOKENIZE_TIME_LIMIT });
       if (Date.now() - start <= TOKENIZE_TIME_LIMIT && lines.map((line) => line.map((token) => token.content).join("")).join("\n") === text) {
         result = lines.map((line) => line.map(({ content, variants }) => ({
           text: content,
