@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.2.0",
+  "date": "2026-12-22",
+  "zh": "### 新增\n\n- 开启「统一语法高亮」后，可从 15 套精选 Shiki 内置配色中选择，其中浅色 6 套、深色 9 套，按需加载。Shiki 默认仍关闭。\n- 可为 Obsidian 的浅色和深色模式分别选择配色，浅色模式也能用深色配色，反之亦然。代码块底色、标题栏、行号、高亮行和光标都会跟随所选配色。\n- 可在设置中导入 VS Code 的 `.json` 或 `.jsonc` 配色文件，也可删除已导入的配色。同步插件设置时，导入的配色会一并同步到其他设备。\n\n### 改进\n\n- 代码格式化功能改为独立发布。如需使用，请从[独立发行页](https://github.com/JackWeiGogoga/gogoga-code-formatter/releases/latest)安装可选的格式化插件。",
+  "en": "### Added\n\n- Turn on unified syntax highlighting to choose from 15 built-in Shiki themes (6 light and 9 dark). Themes load on demand. Shiki stays off by default.\n- Choose a theme for each Obsidian mode. You can use a dark theme in light mode or a light theme in dark mode. The code block background, title bar, line numbers, highlighted lines and caret all follow your selection.\n- Import VS Code themes from `.json` or `.jsonc` files and remove them in settings. Imported themes sync across devices when you sync plugin settings.\n\n### Changed\n\n- Code formatting is now distributed separately. To use it, install the optional formatter from its [release page](https://github.com/JackWeiGogoga/gogoga-code-formatter/releases/latest)."
+ },
+ {
   "version": "0.1.1",
   "date": "2026-12-21",
   "zh": "### 修复\n\n- 修复了阻塞 Obsidian 社区插件目录审核的构建问题。",

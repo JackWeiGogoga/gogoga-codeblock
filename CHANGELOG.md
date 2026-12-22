@@ -4,7 +4,17 @@ All notable changes to gogoga Code Block are listed here. The format follows [Ke
 
 ## [Unreleased]
 
-- Install the optional gogoga Code Formatter from its [own release](https://github.com/JackWeiGogoga/gogoga-code-formatter/releases/latest). Building Code Block produces the Code Block plugin.
+## [0.2.0] - 2026-12-22
+
+### Added
+
+- Turn on unified syntax highlighting to choose from 15 built-in Shiki themes (6 light and 9 dark). Themes load on demand. Shiki stays off by default.
+- Choose a theme for each Obsidian mode. You can use a dark theme in light mode or a light theme in dark mode. The code block background, title bar, line numbers, highlighted lines and caret all follow your selection.
+- Import VS Code themes from `.json` or `.jsonc` files and remove them in settings. Imported themes sync across devices when you sync plugin settings.
+
+### Changed
+
+- Code formatting is now distributed separately. To use it, install the optional formatter from its [release page](https://github.com/JackWeiGogoga/gogoga-code-formatter/releases/latest).
 
 ## [0.1.1] - 2026-12-21
 
@@ -27,6 +37,7 @@ All notable changes to gogoga Code Block are listed here. The format follows [Ke
 
 gogoga Code Formatter is a separate plugin currently available by building from source. Enable both plugins to use offline formatters. The 0.1.0 release assets install gogoga Code Block.
 
-[Unreleased]: https://github.com/JackWeiGogoga/gogoga-codeblock/compare/0.1.1...HEAD
+[Unreleased]: https://github.com/JackWeiGogoga/gogoga-codeblock/compare/0.2.0...HEAD
+[0.2.0]: https://github.com/JackWeiGogoga/gogoga-codeblock/compare/0.1.1...0.2.0
 [0.1.1]: https://github.com/JackWeiGogoga/gogoga-codeblock/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/JackWeiGogoga/gogoga-codeblock/releases/tag/0.1.0

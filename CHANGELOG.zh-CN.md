@@ -4,7 +4,17 @@ gogoga Code Block 每个版本的主要变化都记在这里。格式参照 [Kee
 
 ## [Unreleased]
 
-- 可选的 gogoga Code Formatter 从[独立发行页](https://github.com/JackWeiGogoga/gogoga-code-formatter/releases/latest)安装。Code Block 的构建产物为 Code Block 插件。
+## [0.2.0] - 2026-12-22
+
+### 新增
+
+- 开启「统一语法高亮」后，可从 15 套精选 Shiki 内置配色中选择，其中浅色 6 套、深色 9 套，按需加载。Shiki 默认仍关闭。
+- 可为 Obsidian 的浅色和深色模式分别选择配色，浅色模式也能用深色配色，反之亦然。代码块底色、标题栏、行号、高亮行和光标都会跟随所选配色。
+- 可在设置中导入 VS Code 的 `.json` 或 `.jsonc` 配色文件，也可删除已导入的配色。同步插件设置时，导入的配色会一并同步到其他设备。
+
+### 改进
+
+- 代码格式化功能改为独立发布。如需使用，请从[独立发行页](https://github.com/JackWeiGogoga/gogoga-code-formatter/releases/latest)安装可选的格式化插件。
 
 ## [0.1.1] - 2026-12-21
 
@@ -27,6 +37,7 @@ gogoga Code Block 每个版本的主要变化都记在这里。格式参照 [Kee
 
 gogoga Code Formatter 是可从源码构建的独立插件。两个插件都启用后可使用离线格式化。0.1.0 的发布附件用于安装 gogoga Code Block。
 
-[Unreleased]: https://github.com/JackWeiGogoga/gogoga-codeblock/compare/0.1.1...HEAD
+[Unreleased]: https://github.com/JackWeiGogoga/gogoga-codeblock/compare/0.2.0...HEAD
+[0.2.0]: https://github.com/JackWeiGogoga/gogoga-codeblock/compare/0.1.1...0.2.0
 [0.1.1]: https://github.com/JackWeiGogoga/gogoga-codeblock/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/JackWeiGogoga/gogoga-codeblock/releases/tag/0.1.0
