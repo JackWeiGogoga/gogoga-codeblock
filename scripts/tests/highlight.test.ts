@@ -70,6 +70,7 @@ test("imports, sync round trip, theme defaults and deletion from both modes", as
     assert.deepEqual(h.loadedThemes(),[theme.id]);
     assert.equal(h.props["--ggc-bg-light"],"#123456");
     assert.equal(h.props["--ggc-fg-dark"],"#abcdef");
+    h.tokens("javascript", 'const warm = "start";');
     assert.match(h.tokens("javascript","foo")![0][0].style,/#abcdef/i);
     deleteTheme(settings,theme.id);
     assert.equal(h.matches(settings),false);
@@ -90,6 +91,7 @@ test("all 15 builtins load only as selected, including opposite brightness", asy
       assert.deepEqual(new Set(h.loadedThemes()),new Set([id,"dark-plus"]));
       assert.match(h.props["--ggc-bg-light"],/^#/);
       assert.match(h.props["--ggc-fg-light"],/^#/);
+      h.tokens("javascript", "let warm = 1;");
       assert.ok(h.tokens("javascript","let x = 2"),id);
     } finally { h.dispose(); }
   }
